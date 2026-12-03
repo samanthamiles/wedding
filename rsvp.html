@@ -67,6 +67,39 @@
         <label><input type="radio" name="lodging" value="Not sure"> Not sure yet</label>
       </fieldset>
 
+      <fieldset id="rsvp-travel-box" hidden>
+        <legend>Travel plans</legend>
+        <p>This helps us plan the shuttles. Don't have flights yet? Leave it blank and come back to fill it in once you book. Traveling on different flights? Add the details in the note below.</p>
+        <div class="rsvp-travel">
+          <p class="rsvp-travel-head">Getting there</p>
+          <label>How are you getting to the pousada?
+            <select id="rsvp-arr-how">
+              <option value="">Choose one</option>
+              <option>Shuttle from the Lisbon airport</option>
+              <option>Shuttle from Lisbon city</option>
+              <option>Getting there on our own</option>
+            </select>
+          </label>
+          <label>Date<input type="date" id="rsvp-arr-date"></label>
+          <label>Time you land or want pickup<input type="time" id="rsvp-arr-time"></label>
+          <label>Flight number<input type="text" id="rsvp-arr-flight" placeholder="e.g. TP 202"></label>
+        </div>
+        <div class="rsvp-travel">
+          <p class="rsvp-travel-head">Heading home</p>
+          <label>How are you leaving the pousada?
+            <select id="rsvp-dep-how">
+              <option value="">Choose one</option>
+              <option>Shuttle to the Lisbon airport</option>
+              <option>Shuttle to Lisbon city</option>
+              <option>Getting there on our own</option>
+            </select>
+          </label>
+          <label>Date<input type="date" id="rsvp-dep-date"></label>
+          <label>Flight time<input type="time" id="rsvp-dep-time"></label>
+          <label>Flight number<input type="text" id="rsvp-dep-flight" placeholder="e.g. TP 201"></label>
+        </div>
+      </fieldset>
+
       <label for="rsvp-message">Note for Sam &amp; Patrick (optional)</label>
       <textarea id="rsvp-message" rows="4"></textarea>
 
@@ -89,7 +122,9 @@
 (function () {
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw1UZDPcTJudpKI3ajLyQqGo8tLjVs2JQqAKRRftUds_navF6399H3Bwd3bM87KVXSQRw/exec';
   var STORE_KEY = 'rsvpParty';
-  var OPEN_EVENTS = ['ENG_PARTY', 'WED_HANG', 'WED_EXCURSION', 'WED_DAY', 'COOK_INDY', 'COOK_BOS']; // only these events show on the RSVP page
+  var OPEN_EVENTS = ['ENG_PARTY', 'WED_HANG', 'COOK_INDY', 'COOK_BOS']; // only these events show on the RSVP page
+  var WEEKEND_PARTS = ['WED_EXCURSION', 'WED_DAY']; // a yes to the wedding weekend counts as a yes to these too
+  var ANSWERED = OPEN_EVENTS.concat(WEEKEND_PARTS);
 
   var $ = function (id) { return document.getElementById(id); };
   var findForm = $('rsvp-find'), form = $('rsvp-form'), statusEl = $('rsvp-status'),
@@ -214,7 +249,7 @@
         html += '<p class="rsvp-weekend">This RSVP is for Saturday\'s party, 4&ndash;8pm. We\'ve got more going on all weekend: comedy Friday night, coffee Saturday morning, and the park on Sunday. No RSVP needed for those. <a href="engagement.html" target="_blank">See the whole weekend</a></p>';
       }
       if (ev.id === 'WED_HANG') {
-        html += '<p class="rsvp-weekend">We\'d love you with us Friday and Saturday, September 24 and 25. One day is the trip to &Eacute;vora and the other is the full day wedding celebration. We\'ll share which is which once it\'s set. If anything changes for you, come back and update your RSVP any time. <a href="wedding.html" target="_blank">See the wedding weekend</a></p>';
+        html += '<p class="rsvp-weekend">A yes here means you\'re with us for the weekend, including Friday and Saturday, September 24 and 25. One day is the group trip to &Eacute;vora and the other is the full day wedding celebration. We\'ll share which is which once it\'s set. If anything changes for you, come back and update your RSVP any time. <a href="wedding.html" target="_blank">See the wedding weekend</a></p>';
       }
       var isCook = ev.id === 'COOK_INDY' || ev.id === 'COOK_BOS';
       if (isCook) {
@@ -239,6 +274,8 @@
     pbox.innerHTML = '';
     var priorDiet = {};
     prior.forEach(function (r) { if (r.dietary) priorDiet[r.id || r.name] = r.dietary; });
+    var priorAccess = {};
+    prior.forEach(function (r) { if (r.access) priorAccess[r.id || r.name] = r.access; });
     people.forEach(function (x) {
       var row = document.createElement('div');
       row.className = 'rsvp-person';
@@ -248,15 +285,22 @@
         html += '<label>Your guest\'s name<input type="text" class="rsvp-guestname" value="' + esc(x.name) + '" placeholder="First and last name"></label>';
       }
       html += '<label>Dietary needs' + (x.unnamed ? '' : ' for ' + esc(x.name)) +
-        '<input type="text" class="rsvp-diet" value="' + esc(priorDiet[x.id] || '') + '" placeholder="Allergies, vegetarian, etc."></label>';
+        '<input type="text" class="rsvp-diet" value="' + esc(priorDiet[x.id] || '') + '" placeholder="Allergies, vegetarian, etc."></label>' +
+        '<label>Accessibility needs' + (x.unnamed ? '' : ' for ' + esc(x.name)) +
+        '<input type="text" class="rsvp-access" value="' + esc(priorAccess[x.id] || '') + '" placeholder="Mobility, hearing, vision, anything that helps"></label>';
       row.innerHTML = html;
       pbox.appendChild(row);
     });
 
-    addedKids.forEach(function (name) { addKid(name, yes, priorDiet[name]); });
+    addedKids.forEach(function (name) { addKid(name, yes, priorDiet[name], priorAccess[name]); });
 
     var wed = p.events.some(function (ev) { return ev.weddingOnly; });
     $('rsvp-lodging-box').hidden = !wed;
+    $('rsvp-travel-box').hidden = !wed;
+    var arr = '', dep = '';
+    prior.forEach(function (r) { if (r.arrival) arr = r.arrival; if (r.departure) dep = r.departure; });
+    setTravel('arr', arr);
+    setTravel('dep', dep);
     var lodging = '';
     prior.forEach(function (r) { if (r.lodging) lodging = r.lodging; });
     Array.prototype.forEach.call(form.querySelectorAll('input[name="lodging"]'), function (r) { r.checked = r.value === lodging; });
@@ -264,7 +308,20 @@
     $('rsvp-submit').textContent = hasPrior ? 'Update my RSVP' : 'Send RSVP';
   }
 
-  function addKid(name, yes, diet) {
+  // travel is saved as one cell per direction: "how | date | time | flight"
+  function setTravel(pre, v) {
+    var parts = String(v || '').split(' | ');
+    $('rsvp-' + pre + '-how').value = parts[0] || '';
+    $('rsvp-' + pre + '-date').value = parts[1] || '';
+    $('rsvp-' + pre + '-time').value = parts[2] || '';
+    $('rsvp-' + pre + '-flight').value = parts[3] || '';
+  }
+  function getTravel(pre) {
+    var parts = ['how', 'date', 'time', 'flight'].map(function (k) { return $('rsvp-' + pre + '-' + k).value.trim(); });
+    return parts.join('') ? parts.join(' | ') : '';
+  }
+
+  function addKid(name, yes, diet, access) {
     kidCount++;
     var kid = 'kid' + kidCount;
     yes = yes || {};
@@ -282,6 +339,7 @@
     row.dataset.person = kid;
     row.innerHTML = '<label>Kid\'s name<input type="text" class="rsvp-guestname" value="' + esc(name || '') + '" placeholder="First and last name"></label>' +
       '<label>Dietary needs<input type="text" class="rsvp-diet" value="' + esc(diet || '') + '"></label>' +
+      '<label>Accessibility needs<input type="text" class="rsvp-access" value="' + esc(access || '') + '"></label>' +
       '<button type="button" class="rsvp-removekid">Remove</button>';
     $('rsvp-people').appendChild(row);
     if (!name) row.querySelector('.rsvp-guestname').focus();
@@ -319,11 +377,12 @@
       Array.prototype.forEach.call(form.querySelectorAll('input[type="checkbox"][data-person="' + id + '"]'), function (cb) {
         if (cb.checked) attending.push(cb.closest('.rsvp-event').dataset.event);
       });
+      if (attending.indexOf('WED_HANG') !== -1) attending = attending.concat(WEEKEND_PARTS);
       (data.prior || []).forEach(function (r) {
-        if (!isKid && r.id === id && r.attending && OPEN_EVENTS.indexOf(r.event) === -1 && attending.indexOf(r.event) === -1) attending.push(r.event);
+        if (!isKid && r.id === id && r.attending && ANSWERED.indexOf(r.event) === -1 && attending.indexOf(r.event) === -1) attending.push(r.event);
       });
       if (nameInput && !name && attending.length) problem = 'Please add a name for everyone you checked.';
-      people.push({ id: isKid ? '' : id, name: name, attending: attending, dietary: row.querySelector('.rsvp-diet').value });
+      people.push({ id: isKid ? '' : id, name: name, attending: attending, dietary: row.querySelector('.rsvp-diet').value, access: row.querySelector('.rsvp-access').value });
     });
     if (problem) { say(problem); return; }
 
@@ -332,7 +391,9 @@
       party: data.party,
       people: people,
       lodging: lodgingEl ? lodgingEl.value : '',
-      answered: OPEN_EVENTS,
+      answered: ANSWERED,
+      arrival: getTravel('arr'),
+      departure: getTravel('dep'),
       message: $('rsvp-message').value,
     };
 
