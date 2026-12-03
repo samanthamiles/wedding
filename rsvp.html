@@ -433,6 +433,7 @@
     if (data) loadParty(data.party);
   });
 
+  fetch(WEB_APP_URL + '?action=ping').catch(function () {}); // wake the script up while they type
   var saved = stored();
   if (saved) { findForm.hidden = true; loadParty(saved); }
 })();
