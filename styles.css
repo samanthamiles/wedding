@@ -478,3 +478,22 @@ img {
 }
 .rsvp-oops p { margin: 14px 16px; }
 .rsvp-oops button { display: block; margin: 0 auto 14px; min-width: 80px; }
+
+
+
+/* RSVP travel plans */
+.rsvp-travel { margin-top: 12px; }
+.rsvp-travel-head { margin: 0 0 4px; font-family: Arial, Helvetica, sans-serif; font-weight: bold; }
+.rsvp-form input[type="date"],
+.rsvp-form input[type="time"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 6px;
+  font: inherit;
+  font-size: 16px;
+  background: #ffffff;
+  border: 3px inset #ffffff;
+}
+#rsvp-travel-box > p, #rsvp-lodging-box > p { font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; }
