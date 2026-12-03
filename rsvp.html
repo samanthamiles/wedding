@@ -68,35 +68,9 @@
 
       <fieldset id="rsvp-travel-box" hidden>
         <legend>Travel plans</legend>
-        <p>This helps us plan the shuttles. Don't have flights yet? Leave it blank and come back to fill it in once you book. Traveling on different flights? Add the details in the note below.</p>
-        <div class="rsvp-travel">
-          <p class="rsvp-travel-head">Getting there</p>
-          <label>How are you getting to the pousada?
-            <select id="rsvp-arr-how">
-              <option value="">Choose one</option>
-              <option>Shuttle from the Lisbon airport</option>
-              <option>Shuttle from Lisbon city</option>
-              <option>Getting there on our own</option>
-            </select>
-          </label>
-          <label>Date<input type="date" id="rsvp-arr-date"></label>
-          <label>Time you land or want pickup<input type="time" id="rsvp-arr-time"></label>
-          <label>Flight number<input type="text" id="rsvp-arr-flight" placeholder="e.g. TP 202"></label>
-        </div>
-        <div class="rsvp-travel">
-          <p class="rsvp-travel-head">Heading home</p>
-          <label>How are you leaving the pousada?
-            <select id="rsvp-dep-how">
-              <option value="">Choose one</option>
-              <option>Shuttle to the Lisbon airport</option>
-              <option>Shuttle to Lisbon city</option>
-              <option>Getting there on our own</option>
-            </select>
-          </label>
-          <label>Date<input type="date" id="rsvp-dep-date"></label>
-          <label>Flight time<input type="time" id="rsvp-dep-time"></label>
-          <label>Flight number<input type="text" id="rsvp-dep-flight" placeholder="e.g. TP 201"></label>
-        </div>
+        <p>We're planning shuttles from the Lisbon airport and city center on the afternoon of Thursday, September 23, and back to Lisbon around 11am or noon on Sunday, September 26. Once you book your flights, come back and add them here so we can plan the rides.</p>
+        <label for="rsvp-travel">Your flight info</label>
+        <textarea id="rsvp-travel" rows="3" placeholder="e.g. Landing in Lisbon Thursday at 1pm, flying home Sunday at 4pm"></textarea>
       </fieldset>
 
       <label for="rsvp-message">Note for Sam &amp; Patrick (optional)</label>
@@ -296,28 +270,14 @@
     var wed = p.events.some(function (ev) { return ev.weddingOnly; });
     $('rsvp-lodging-box').hidden = !wed;
     $('rsvp-travel-box').hidden = !wed;
-    var arr = '', dep = '';
-    prior.forEach(function (r) { if (r.arrival) arr = r.arrival; if (r.departure) dep = r.departure; });
-    setTravel('arr', arr);
-    setTravel('dep', dep);
+    var travel = '';
+    prior.forEach(function (r) { if (r.arrival) travel = r.arrival; });
+    $('rsvp-travel').value = travel;
     var lodging = '';
     prior.forEach(function (r) { if (r.lodging) lodging = r.lodging; });
     Array.prototype.forEach.call(form.querySelectorAll('input[name="lodging"]'), function (r) { r.checked = r.value === lodging; });
     $('rsvp-message').value = prior.length ? prior[0].message : '';
     $('rsvp-submit').textContent = hasPrior ? 'Update my RSVP' : 'Send RSVP';
-  }
-
-  // travel is saved as one cell per direction: "how | date | time | flight"
-  function setTravel(pre, v) {
-    var parts = String(v || '').split(' | ');
-    $('rsvp-' + pre + '-how').value = parts[0] || '';
-    $('rsvp-' + pre + '-date').value = parts[1] || '';
-    $('rsvp-' + pre + '-time').value = parts[2] || '';
-    $('rsvp-' + pre + '-flight').value = parts[3] || '';
-  }
-  function getTravel(pre) {
-    var parts = ['how', 'date', 'time', 'flight'].map(function (k) { return $('rsvp-' + pre + '-' + k).value.trim(); });
-    return parts.join('') ? parts.join(' | ') : '';
   }
 
   function addKid(name, yes, diet, access) {
@@ -391,8 +351,7 @@
       people: people,
       lodging: lodgingEl ? lodgingEl.value : '',
       answered: ANSWERED,
-      arrival: getTravel('arr'),
-      departure: getTravel('dep'),
+      arrival: $('rsvp-travel').value.trim(),
       message: $('rsvp-message').value,
     };
 
