@@ -61,7 +61,7 @@
 
       <fieldset id="rsvp-lodging-box" hidden>
         <legend>Wedding weekend lodging</legend>
-        <p>We're holding rooms at Pousada Convento Arraiolos for the wedding. They run around $200 a night depending on room type. Want one?</p>
+        <p>We're holding rooms at Pousada Convento Arraiolos for the wedding. They run about &euro;175 to &euro;215 a night depending on room type, and breakfast is included. Want one?</p>
         <label><input type="radio" name="lodging" value="Yes"> Yes, save us a room if possible!</label>
         <label><input type="radio" name="lodging" value="No"> No, we'll stay elsewhere</label>
         <label><input type="radio" name="lodging" value="Not sure"> Not sure yet</label>
@@ -89,7 +89,7 @@
 (function () {
   var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw1UZDPcTJudpKI3ajLyQqGo8tLjVs2JQqAKRRftUds_navF6399H3Bwd3bM87KVXSQRw/exec';
   var STORE_KEY = 'rsvpParty';
-  var OPEN_EVENTS = ['ENG_PARTY', 'COOK_INDY', 'COOK_BOS', 'WED_EXCURSION', 'WED_HANG', 'WED_DAY']; // only these events show on the RSVP page
+  var OPEN_EVENTS = ['ENG_PARTY', 'WED_HANG', 'WED_EXCURSION', 'WED_DAY', 'COOK_INDY', 'COOK_BOS']; // only these events show on the RSVP page
 
   var $ = function (id) { return document.getElementById(id); };
   var findForm = $('rsvp-find'), form = $('rsvp-form'), statusEl = $('rsvp-status'),
@@ -171,6 +171,7 @@
 
   function showParty(p) {
     p.events = p.events.filter(function (ev) { return OPEN_EVENTS.indexOf(ev.id) !== -1; });
+    p.events.sort(function (a, b) { return OPEN_EVENTS.indexOf(a.id) - OPEN_EVENTS.indexOf(b.id); });
     data = p;
     kidCount = 0;
     store(p.party);
@@ -212,14 +213,14 @@
       if (ev.id === 'ENG_PARTY') {
         html += '<p class="rsvp-weekend">This RSVP is for Saturday\'s party, 4&ndash;8pm. We\'ve got more going on all weekend: comedy Friday night, coffee Saturday morning, and the park on Sunday. No RSVP needed for those. <a href="engagement.html" target="_blank">See the whole weekend</a></p>';
       }
-      if (ev.id === 'WED_EXCURSION') {
+      if (ev.id === 'WED_HANG') {
         html += '<p class="rsvp-weekend">We\'d love you with us Friday and Saturday, September 24 and 25. One day is the trip to &Eacute;vora and the other is the full day wedding celebration. We\'ll share which is which once it\'s set. If anything changes for you, come back and update your RSVP any time. <a href="wedding.html" target="_blank">See the wedding weekend</a></p>';
       }
       var isCook = ev.id === 'COOK_INDY' || ev.id === 'COOK_BOS';
       if (isCook) {
         html += '<p class="rsvp-weekend">No date yet, so this isn\'t a real RSVP. Just tell us who\'d want to come so we know how big a grill to bring.</p>';
       }
-      html += '<p class="rsvp-hint">' + (isCook ? 'Check anyone who\'s interested:' : 'Check everyone who\'s coming:') + '</p>';
+      html += '<p class="rsvp-hint">' + (isCook ? 'Check anyone who\'s interested:' : ev.id === 'WED_HANG' ? 'Check everyone who\'s coming to Portugal:' : 'Check everyone who\'s coming:') + '</p>';
       who.forEach(function (x) {
         var key = x.id + '|' + ev.id;
         html += '<label><input type="checkbox" data-person="' + esc(x.id) + '"' +
