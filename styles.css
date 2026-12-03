@@ -447,6 +447,18 @@ img {
 .rsvp-person { border-top: 1px dashed var(--gray); padding-top: 6px; margin-top: 8px; }
 .rsvp-person:first-child { border-top: 0; margin-top: 0; }
 
+
+/* RSVP box text: one clean font for the notes, dates, and hints */
+.rsvp-weekend, .rsvp-meta, .rsvp-hint, .rsvp-deadline {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.rsvp-weekend {
+  margin: 6px 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
 /* ---------- RSVP error ---------- */
 .rsvp-oops {
   max-width: 340px;
