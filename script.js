@@ -1,12 +1,7 @@
-// ==========================================================
-// Countdown on the home page.
-// Fill in real dates when you have them, e.g. "2027-02-13T19:00:00-06:00".
-// Until then it shows "T-MINUS: TBA".
-// ==========================================================
 
 const EVENTS = [
-  { name: "Engagement Party", date: null },
-  { name: "The Wedding",      date: null },
+  { name: "Engagement Party", date: "2027-02-06T16:00:00-06:00" },
+  { name: "The Wedding",      date: "2027-09-23T00:00:00+01:00" },
 ];
 
 (function countdown() {
